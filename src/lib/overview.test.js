@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import { monthSummary } from './monthSummary.js'
 import { netWorthPoints } from './netWorth.js'
 import { categoryColors, foldCategories, OTHER, SERIES } from './palette.js'
-import { flowerBounds, petals } from './flower.js'
 import { shareLabel, slices } from './pie.js'
 import { plainMoney } from './money.js'
 import { dayHeading } from './dates.js'
@@ -52,19 +51,6 @@ test('folds a category called Other into the shared Other', () => {
   const colors=categoryColors([{category:'Other',total_cents:900},{category:'Food',total_cents:100}])
   assert.deepEqual(colors.top,['Food']); assert.equal(colors.colorOf('Other'),OTHER)
   assert.deepEqual(foldCategories([{name:'Other',cents:90},{name:'Food',cents:10},{name:'Pets',cents:5}],colors).map(c=>[c.name,c.cents]),[['Other',95],['Food',10]])
-})
-
-test('scales petal area with the amount', () => {
-  const [big,small]=petals([{name:'a',cents:400},{name:'b',cents:100}])
-  assert.equal(big.length/small.length,2); assert.equal(big.rotate,-90); assert.equal(small.rotate,90)
-})
-
-test('keeps the smallest petals visible and the frame around every petal', () => {
-  const flower=petals([{name:'a',cents:1000000},{name:'b',cents:1},{name:'c',cents:1}])
-  assert.ok(flower[1].length>=22)
-  const [x,y,w,h]=flowerBounds(flower).split(' ').map(Number)
-  assert.equal(w,h); assert.ok(y<=-flower[0].length); assert.ok(x<0&&x+w>0)
-  assert.doesNotThrow(()=>flowerBounds(petals([{name:'only',cents:5}])))
 })
 
 test('gives each slice its share of the circle, clockwise from 12 o’clock', () => {

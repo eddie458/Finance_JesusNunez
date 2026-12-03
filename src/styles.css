@@ -142,7 +142,7 @@ h1, h2, h3, p { margin: 0 }
 
 /* spending charts */
 .spend-layout { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px }
-.flower, .pie { flex: 1 1 230px; display: block; min-width: 0; max-width: 300px; aspect-ratio: 1; overflow: visible }
+.pie { flex: 1 1 230px; display: block; min-width: 0; max-width: 300px; aspect-ratio: 1; overflow: visible }
 .spend-legend { flex: 1 1 170px; min-width: 0; margin: 0; padding: 0; list-style: none; font-size: 14px }
 .spend-legend li { display: flex; align-items: center; gap: 8px; min-height: 34px; margin: 0 -8px; padding: 0 8px; border-radius: 10px; transition: background .15s }
 .spend-legend li.active { background: var(--legend-hover, rgba(255, 255, 255, .1)) }
@@ -150,7 +150,6 @@ h1, h2, h3, p { margin: 0 }
 .spend-legend .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .spend-legend .value { color: var(--muted); font-variant-numeric: tabular-nums }
 .spend-legend .share { min-width: 34px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums }
-.petal { transform-box: fill-box; transform-origin: 0% 50%; animation: bloom .7s var(--ease) backwards; animation-delay: calc(var(--i) * 70ms); transition: opacity .15s; cursor: default }
 .slice { animation: bloom .7s var(--ease) backwards; animation-delay: calc(var(--i) * 70ms); transition: opacity .15s; cursor: default }
 @keyframes bloom { from { opacity: 0; transform: scale(.12) } }
 .pie.has-active .slice { opacity: .38 }
@@ -455,8 +454,22 @@ h1, h2, h3, p { margin: 0 }
 .auth { display: grid; grid-template-columns: 1.1fr .9fr; gap: 16px; min-height: 100dvh; padding: 16px }
 .auth-art { position: relative; display: flex; flex-direction: column; padding: 34px 40px; border-radius: var(--radius); overflow: hidden }
 .brand { display: flex; align-items: center; gap: 12px; font: 700 26px/1 var(--display); letter-spacing: -.03em }
-.auth-bloom { flex: 1; display: grid; place-items: center; min-height: 0; padding: 20px 0 }
-.auth-bloom .flower { width: min(340px, 60vh, 100%); max-width: none }
+.auth-bloom { flex: 1; display: grid; place-items: center; min-height: 0; padding: 20px 0; container-type: inline-size }
+.login-pie { display: flex; align-items: center; justify-content: center; gap: 40px }
+.login-pie svg { flex: none; display: block; width: min(260px, 34vh); aspect-ratio: 1 }
+.login-pie circle { fill: none; stroke-width: 140px }
+.login-pie-legend { flex: none; width: 220px; animation: rise .6s var(--ease) .3s backwards }
+.login-pie-month { font-size: 15px; font-weight: 600; color: var(--muted) }
+.login-pie-total { margin-top: 2px; font: 700 38px/1.1 var(--display); letter-spacing: -.04em }
+.login-pie-legend ul { margin: 14px 0 0; padding: 0; list-style: none; font-size: 14px }
+.login-pie-legend li { display: flex; align-items: center; gap: 8px; min-height: 28px }
+.login-pie-legend .dot { flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--key) }
+.login-pie-legend .name { flex: 1 }
+.login-pie-legend .value { color: var(--muted); font-variant-numeric: tabular-nums }
+.login-pie .swap { display: inline-block; animation: fade .45s ease }
+/* A narrow or short panel keeps the pie, the month and its total, and leaves out the list. */
+@container (max-width: 520px) { .login-pie { flex-direction: column; gap: 14px; text-align: center } .login-pie-legend { width: auto } .login-pie-legend ul { display: none } }
+@media (max-height: 720px) { .login-pie-legend ul { display: none } }
 .auth-art h1 { max-width: 12em; font: 700 clamp(38px, 4.6vw, 62px)/1.04 var(--display); letter-spacing: -.04em }
 .auth-art p { max-width: 30em; margin-top: 14px; line-height: 1.5; color: var(--muted) }
 .auth-form { display: grid; place-items: center; padding: 20px }
