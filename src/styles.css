@@ -454,22 +454,18 @@ h1, h2, h3, p { margin: 0 }
 .auth { display: grid; grid-template-columns: 1.1fr .9fr; gap: 16px; min-height: 100dvh; padding: 16px }
 .auth-art { position: relative; display: flex; flex-direction: column; padding: 34px 40px; border-radius: var(--radius); overflow: hidden }
 .brand { display: flex; align-items: center; gap: 12px; font: 700 26px/1 var(--display); letter-spacing: -.03em }
-.auth-bloom { flex: 1; display: grid; place-items: center; min-height: 0; padding: 20px 0; container-type: inline-size }
-.login-pie { display: flex; align-items: center; justify-content: center; gap: 40px }
-.login-pie svg { flex: none; display: block; width: min(260px, 34vh); aspect-ratio: 1 }
-.login-pie circle { fill: none; stroke-width: 140px }
-.login-pie-legend { flex: none; width: 220px; animation: rise .6s var(--ease) .3s backwards }
-.login-pie-month { font-size: 15px; font-weight: 600; color: var(--muted) }
-.login-pie-total { margin-top: 2px; font: 700 38px/1.1 var(--display); letter-spacing: -.04em }
-.login-pie-legend ul { margin: 14px 0 0; padding: 0; list-style: none; font-size: 14px }
-.login-pie-legend li { display: flex; align-items: center; gap: 8px; min-height: 28px }
-.login-pie-legend .dot { flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--key) }
-.login-pie-legend .name { flex: 1 }
-.login-pie-legend .value { color: var(--muted); font-variant-numeric: tabular-nums }
-.login-pie .swap { display: inline-block; animation: fade .45s ease }
-/* A narrow or short panel keeps the pie, the month and its total, and leaves out the list. */
-@container (max-width: 520px) { .login-pie { flex-direction: column; gap: 14px; text-align: center } .login-pie-legend { width: auto } .login-pie-legend ul { display: none } }
-@media (max-height: 720px) { .login-pie-legend ul { display: none } }
+.auth-bloom { flex: 1; display: grid; place-items: center; min-height: 0; padding: 20px 0 }
+/* The drawing keeps its shape and shrinks to fit a narrow panel, or a short window: 380px is roughly what the brand, headline and paragraph need. */
+.money-flow { display: block; width: min(100%, 560px); max-height: max(200px, calc(100dvh - 380px)); aspect-ratio: 560 / 380; overflow: visible }
+.money-flow text { fill: #fff; font-size: 14px }
+.money-flow .money-flow-caption { fill: var(--muted); font-size: 13px; font-weight: 600 }
+.money-flow .money-flow-income { font: 700 22px var(--display); letter-spacing: -.03em }
+.money-flow .money-flow-name { font-weight: 600 }
+.money-flow .money-flow-amount { fill: var(--muted); font-size: 13px }
+.money-flow-coin { fill: var(--butter); stroke: rgba(36, 17, 47, .45); stroke-width: 2px }
+.money-flow-in { animation: fade .5s ease backwards }
+.money-flow-arrive { animation: flow-arrive .5s var(--ease) backwards }
+@keyframes flow-arrive { from { opacity: 0; transform: translateX(-8px) } }
 .auth-art h1 { max-width: 12em; font: 700 clamp(38px, 4.6vw, 62px)/1.04 var(--display); letter-spacing: -.04em }
 .auth-art p { max-width: 30em; margin-top: 14px; line-height: 1.5; color: var(--muted) }
 .auth-form { display: grid; place-items: center; padding: 20px }

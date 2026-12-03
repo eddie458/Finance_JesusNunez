@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { login } from '../api/auth'
-import { LoginPie } from '../components/LoginPie'
+import { MoneyFlow } from '../components/MoneyFlow'
 import { BrandMark } from '../components/ui'
 
 export function Login() {
@@ -10,7 +10,7 @@ export function Login() {
   return <div className="auth">
     <section className="auth-art tile-plum">
       <div className="brand"><span className="brand-tile"><BrandMark/></span><span>fluent</span></div>
-      <div className="auth-bloom"><LoginPie/></div>
+      <div className="auth-bloom"><MoneyFlow/></div>
       <div><h1>See where every peso goes.</h1><p>A private, calm home for your money. Track spending, move money between accounts, and stay ahead of every card payment.</p></div>
     </section>
     <section className="auth-form"><form className="tile" onSubmit={submit}>
