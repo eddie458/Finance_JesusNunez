@@ -20,6 +20,13 @@ export const fileEntry = t => ({
   note:t.note??null,
   changes_balances:!Number(t.is_historical),
   hidden_from_insights:Boolean(Number(t.exclude_from_insights)),
+  posted_on:t.posted_on??null,
+  one_off:t.spending_scope==='one_off',
+  refund_of:t.refund_of_id==null?null:Number(t.refund_of_id),
+  original_amount:t.original_amount_cents==null?null:Number(t.original_amount_cents)/100,
+  original_currency:t.original_currency??null,
+  source:t.source??'manual',
+  external_ref:t.external_ref??null,
 })
 
 // The account and category names are there to copy from while editing. An import reads only the transactions.
@@ -36,6 +43,8 @@ export function readTransactionFile(text, { currency }={}) {
   let data
   try { data=JSON.parse(text.replace(/^﻿/,'')) } catch (err) { throw new Error(`This file isn’t valid JSON. ${err.message}`) }
   if (!Array.isArray(data)) {
+    if (data?.format==='fluent-purchases') throw new Error('This is a purchases file. Import it on the Purchases page.')
+    if (data?.format==='fluent-statement') throw new Error('This is a statement file. Check it with Check statements on the Accounts page.')
     if (data?.format!==undefined&&data.format!==FILE_FORMAT) throw new Error('This isn’t a Fluent transactions file.')
     if (Number(data?.version)>FILE_VERSION) throw new Error('This file comes from a newer version of Fluent. Reload the page, then try again.')
     if (currency&&data?.currency&&data.currency!==currency) throw new Error(`This file’s amounts are in ${data.currency}, but your ledger is in ${currency}.`)

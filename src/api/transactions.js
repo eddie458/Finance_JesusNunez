@@ -6,6 +6,8 @@ export const useTransactions=(filters={})=>useQuery({queryKey:['transactions',fi
 export const useTransactionPages=filters=>useInfiniteQuery({queryKey:['transactions','pages',filters],initialPageParam:1,queryFn:({pageParam})=>fetchTransactions({...filters,page:pageParam,with_total:1}),getNextPageParam:(last,pages)=>pages.reduce((count,page)=>count+page.rows.length,0)<last.total?pages.length+1:undefined,placeholderData:keepPreviousData})
 // The ledger loads a page at a time, so exports ask for every match.
 export const fetchAllTransactions=filters=>fetchTransactions({...filters,all:1})
+// The purchases a refund can be for: expenses from the six months up to its date.
+export const useRefundable=(from,to,enabled)=>useQuery({queryKey:['transactions','refundable',from,to],queryFn:()=>request('/api/transactions?'+new URLSearchParams({type:'expense',from,to,all:1})),enabled,placeholderData:keepPreviousData})
 export const createTransaction=data=>request('/api/transactions',{method:'POST',body:JSON.stringify(data)})
 export const updateTransaction=(id,data)=>request(`/api/transactions/${id}`,{method:'PATCH',body:JSON.stringify(data)})
 export const deleteTransaction=id=>request(`/api/transactions/${id}`,{method:'DELETE'})

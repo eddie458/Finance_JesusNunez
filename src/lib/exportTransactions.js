@@ -16,6 +16,12 @@ export const transactionColumns = currency => [
   {label:'Note',value:t=>t.note},
   {label:'Changes balances',value:t=>yesNo(!Number(t.is_historical))},
   {label:'Hidden from insights',value:t=>yesNo(Number(t.exclude_from_insights))},
+  {label:'One-off purchase',value:t=>yesNo(t.spending_scope==='one_off')},
+  {label:'Refund of',value:t=>t.refund_of_id??''},
+  {label:'Posted on',value:t=>t.posted_on??''},
+  {label:'Original amount',value:t=>t.original_amount_cents==null?'':`${amount({type:'income',amount_cents:t.original_amount_cents})} ${t.original_currency}`},
+  {label:'Source',value:t=>t.source??'manual'},
+  {label:'Reference',value:t=>t.external_ref??''},
 ]
 
 export const exportFilename = (parts, extension='csv') => `${['transactions',...parts].map(slug).filter(Boolean).join('-')}.${extension}`

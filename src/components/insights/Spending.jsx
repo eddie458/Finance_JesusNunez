@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { useInsights, useInsightTransactions } from '../../api/insights'
+import { useInsights, useInsightTransactions, useOneOffs } from '../../api/insights'
 import { plainMoney } from '../../lib/money'
-import { daysInMonth, monthAbbr, monthName } from '../../lib/dates'
+import { dayShort, daysInMonth, monthAbbr, monthName, shortDate } from '../../lib/dates'
 import { ChartCard, compactMoney, useCategoryColors, useMonthWindow } from './chartKit'
 import { CategorySpending } from './CategorySpending'
 import { HiddenList, ReviewPanel } from './Review'
@@ -29,6 +29,16 @@ function ExpenseBreakdown({ categories, loading, month, allTime, category, onPic
   </ChartCard>
 }
 
+// One-off purchases (a car, a laptop) are kept out of the charts above so they don't drown out day-to-day spending.
+function OneOffs({ currency }) {
+  const {data}=useOneOffs(); const rows=data??[]
+  if (!rows.length) return null
+  const net=t=>Math.max(0,Number(t.amount_cents)-Number(t.refunded_cents||0)-Number(t.paid_back_cents||0)); const total=rows.reduce((sum,t)=>sum+net(t),0)
+  return <section className="tile review-tile open-ended t-12"><h2>One-off purchases</h2><p className="section-description">{rows.length} purchase{rows.length===1?'':'s'}, {plainMoney(total,currency)} in total. They’re left out of the spending charts so they don’t hide your day-to-day spending. Mark a purchase as one-off when you edit it.</p>
+    <div className="insight-list">{rows.map(t=><div key={t.id} className="insight-row one-off-row"><span style={{minWidth:0}}><span className="row-title">{t.merchant||t.note||'No description'}</span><span className="row-meta">{(new Date().getFullYear()===Number(t.occurred_on.slice(0,4))?dayShort:shortDate)(t.occurred_on)} · {t.category_name||'Uncategorized'}{Number(t.refunded_cents)>0&&` · ${plainMoney(t.refunded_cents,currency)} refunded`}{Number(t.paid_back_cents)>0&&` · ${plainMoney(t.paid_back_cents,currency)} paid back to you`}</span></span><span className="money">{plainMoney(net(t),currency)}</span></div>)}</div>
+  </section>
+}
+
 // month is the page's month. The breakdown can widen to all time on its own, and scope is null while it does.
 export function Spending({ currency, review, month, onMonth }) {
   const span=useMonthWindow(month,MONTHS)
@@ -54,11 +64,12 @@ export function Spending({ currency, review, month, onMonth }) {
   return <>
     <SpendingPace currency={currency} month={month} className="t-8"/>
     <ExpenseBreakdown categories={categories} loading={categoriesLoading} month={month} allTime={allTime} category={category} onPickCategory={pickCategory} onPickScope={pickScope} currency={currency} table={categories.length?categoryTable:null}/>
-    <ChartCard className={`tile-lilac ${showReview?'t-5':'t-12'}`} title="Month by month" description={`${plainMoney(total,currency)} in total.${hiddenExpenses?` ${hiddenExpenses} hidden expense${hiddenExpenses===1?'':'s'} not counted.`:''} Select a month to review its expenses.`} table={points.length?monthTable:null}>
+    <ChartCard className={`tile-lilac ${showReview?'t-5':'t-12'}`} title="Month by month" description={`${plainMoney(total,currency)} in total, after refunds.${hiddenExpenses?` ${hiddenExpenses} hidden expense${hiddenExpenses===1?'':'s'} not counted.`:''} Select a month to review its expenses.`} table={points.length?monthTable:null}>
       {points.length?<MonthColumns months={months} selected={month} onPick={pickMonth} currency={currency}/>:<div className="empty">{isLoading?'Building your chart…':hiddenExpenses?'Every expense is hidden from insights. Switch one back on below.':'Add expenses to see your spending patterns.'}</div>}
     </ChartCard>
     {showReview&&<ReviewPanel className="t-7" title={[category,scope?monthName(scope):'All time'].filter(Boolean).join(' · ')} transactions={shown} loading={bucketLoading} error={bucketError} onClose={closeReview} review={review} currency={currency} focusKey={picks}/>}
     <CategorySpending currency={currency} month={month} onMonth={onMonth} className="t-12"/>
+    <OneOffs currency={currency}/>
     <HiddenList review={review} currency={currency}/>
   </>
 }

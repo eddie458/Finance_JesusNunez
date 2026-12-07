@@ -7,7 +7,7 @@ const row = { id:'412', occurred_on:'2026-11-05', type:'expense', amount_cents:4
 const file = transactions => transactionFile(transactions,{currency:'MXN',accounts:[{id:1,name:'Débito BBVA'},{id:2,name:'Ahorros'}],categories:[{id:3,name:'Food'}],exportedAt:new Date('2026-11-07T18:30:00Z')})
 
 test('writes each transaction with names and a decimal amount', () => {
-  assert.deepEqual(fileEntry(row),{id:412,date:'2026-11-05',type:'expense',amount:45.5,description:'Oxxo',category:'Food',from_account:'Débito BBVA',to_account:null,note:'Weekly shop',changes_balances:true,hidden_from_insights:true})
+  assert.deepEqual(fileEntry(row),{id:412,date:'2026-11-05',type:'expense',amount:45.5,description:'Oxxo',category:'Food',from_account:'Débito BBVA',to_account:null,note:'Weekly shop',changes_balances:true,hidden_from_insights:true,posted_on:null,one_off:false,refund_of:null,original_amount:null,original_currency:null,source:'manual',external_ref:null})
 })
 
 test('leaves empty fields as null and reads switches like the form', () => {
@@ -55,4 +55,10 @@ test('explains a file it can’t import', () => {
 test('names the JSON file after the filters, like the CSV', () => {
   assert.equal(exportFilename(['','','','2026-11'],'json'),'transactions-2026-11.json')
   assert.equal(exportFilename(['expense','Café','',''],'json'),'transactions-expense-cafe.json')
+})
+
+test('writes the bank’s date, a refund’s purchase, a one-off purchase and an amount in another currency', () => {
+  const entry=fileEntry({...row,posted_on:'2026-11-06',spending_scope:'one_off',original_amount_cents:'4862',original_currency:'USD',source:'statement',external_ref:'NU 2026-11-06 #2'})
+  assert.deepEqual([entry.posted_on,entry.one_off,entry.original_amount,entry.original_currency,entry.source,entry.external_ref],['2026-11-06',true,48.62,'USD','statement','NU 2026-11-06 #2'])
+  assert.equal(fileEntry({...row,type:'income',refund_of_id:'406'}).refund_of,406)
 })

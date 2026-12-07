@@ -139,6 +139,7 @@ h1, h2, h3, p { margin: 0 }
 .empty { padding: 36px 12px; text-align: center; font-size: 15px; font-weight: 500; color: var(--muted) }
 .empty.compact { padding: 14px 0 }
 .empty-action { display: grid; justify-items: center; gap: 14px }
+.empty-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px }
 
 /* spending charts */
 .spend-layout { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px }
@@ -205,7 +206,9 @@ h1, h2, h3, p { margin: 0 }
 .tx-main { flex: 1; min-width: 0; display: grid; grid-template-columns: 46px minmax(0, 1.3fr) minmax(0, 1fr) minmax(120px, auto); align-items: center; gap: 14px; min-height: 66px; padding: 0; border: 0; border-radius: 14px; background: none; text-align: left }
 .tx-main:hover .row-title { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px }
 .tx-text { display: contents }
-.tx-main .row-meta { margin-top: 0 }
+.tx-main .row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-top: 0; white-space: normal } /* a flag that doesn't fit moves to a new line, and wraps inside only if a whole line is too narrow */
+.tx-main .meta-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.tx-main .hidden-flag { margin-left: 0 }
 .tx-main .money { text-align: right }
 .hidden-flag { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font-size: 13px; color: var(--muted); vertical-align: -1px }
 .table-actions { display: flex; flex: none; gap: 4px }
@@ -260,7 +263,7 @@ h1, h2, h3, p { margin: 0 }
 .trend-note svg { flex: none }
 .trend-note.good { color: var(--positive) }
 .trend-note.bad { color: var(--danger) }
-.table-wrap { overflow: auto }
+.table-wrap { position: relative; overflow: auto } /* keeps hidden header labels inside the scroll box, so a wide table can't widen the page */
 .table { width: 100%; border-collapse: collapse; text-align: left }
 .table th { padding: 0 12px 10px; font-size: 12px; font-weight: 600; color: var(--muted) }
 .table td { padding: 12px; border-top: 1px solid var(--line); font-size: 14px }
@@ -371,9 +374,9 @@ h1, h2, h3, p { margin: 0 }
 .form-grid .wide { grid-column: 1 / -1 }
 .field { display: grid; gap: 6px; min-width: 0 }
 .field label, .field-label { font-size: 13px; font-weight: 600; color: #5b4a68 }
-.field input, .field select, .field textarea { width: 100%; min-height: 48px; padding: 11px 14px; border: 2px solid transparent; border-radius: 16px; outline: none; background: var(--ground); transition: border-color .15s, background .15s }
-.field select { padding-right: 38px; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2324112f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center }
-.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--plum); background-color: #fff }
+.field input, .field select, .field textarea, .item-row input, .item-row select { width: 100%; min-height: 48px; padding: 11px 14px; border: 2px solid transparent; border-radius: 16px; outline: none; background: var(--ground); transition: border-color .15s, background .15s }
+.field select, .item-row select { padding-right: 38px; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2324112f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center }
+.field input:focus, .field select:focus, .field textarea:focus, .item-row input:focus, .item-row select:focus { border-color: var(--plum); background-color: #fff }
 .field input[readonly] { color: var(--muted); text-transform: capitalize }
 .segmented { display: flex; gap: 4px; padding: 4px; border-radius: 18px; background: var(--ground) }
 .segmented button { flex: 1; height: 42px; padding: 0 10px; border: 0; border-radius: 14px; background: none; font-size: 15px; font-weight: 600; color: #5b4a68; transition: background .15s, color .15s }
@@ -390,6 +393,27 @@ h1, h2, h3, p { margin: 0 }
 .option-check > span { display: grid; gap: 2px; font-size: 14px }
 .option-check strong { font-weight: 600 }
 .option-check small { font-size: 13px; line-height: 1.35; color: var(--muted) }
+.field-help { font-size: 13px; line-height: 1.35; color: var(--muted) }
+.more-details { grid-column: 1 / -1; padding: 13px 15px; border-radius: 18px; background: var(--ground) }
+.more-details summary { cursor: pointer; font-size: 14px; font-weight: 600 }
+.more-details > small { display: block; margin-top: 4px; font-size: 13px; line-height: 1.35; color: var(--muted) }
+.more-details .form-grid { margin-top: 12px }
+.more-details .field input { background: #fff }
+.more-details .form-help { margin-top: 10px }
+.amount-currency { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 8px }
+.amount-currency input:last-child { text-transform: uppercase }
+.statement-form { align-items: end; margin-bottom: 6px }
+.statement-form .form-actions { margin-top: 0 }
+.statement-list { margin-top: 14px; border-top: 1px solid var(--line) }
+.statement-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 8px 10px; padding: 10px 0; border-bottom: 1px solid var(--line) }
+.statement-row .icon-button { width: 40px; height: 40px }
+.statement-text { min-width: 0 }
+.statement-text .row-meta { white-space: normal }
+.statement-text .row-meta > span { white-space: nowrap }
+.statement-check { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap }
+.statement-check.ok { color: var(--positive) }
+.statement-check.off { color: var(--danger) }
+.statement-check.before { max-width: 10.5em; white-space: normal; text-align: right; line-height: 1.3 }
 .option-default { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 0 0 28px; border: 0; border-top: 1px solid rgba(36, 17, 47, .1); background: none; font-size: 13px; font-weight: 600; text-align: left }
 .option-default:disabled { opacity: .6; cursor: progress }
 .option-default[aria-checked="true"] .switch { background: var(--plum) }
@@ -427,6 +451,13 @@ h1, h2, h3, p { margin: 0 }
 .import-problems li { min-width: 0; overflow-wrap: anywhere }
 .import-problems li strong { display: block }
 .import-problems p + p { margin-top: 4px }
+.import-warnings { margin-top: 16px; padding: 16px 18px; border-radius: 22px; background: #fff1c7; color: #4f3a0c; font-size: 14px; line-height: 1.4 }
+.import-warnings h3 { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700 }
+.import-warnings ul { display: grid; gap: 10px; margin: 12px 0; padding: 0; list-style: none }
+.import-warnings li { min-width: 0; overflow-wrap: anywhere }
+.import-warnings li strong { display: block }
+.import-warnings .import-more { margin: 0 0 8px }
+.import-charge { grid-column: 2 / -1; margin-top: 6px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere }
 .import-section h3 { margin: 22px 0 2px; font-size: 16px; font-weight: 700 }
 .import-list { margin: 0; padding: 0; list-style: none }
 .import-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 12px 0; border-top: 1px solid var(--line) }
@@ -445,10 +476,258 @@ h1, h2, h3, p { margin: 0 }
 .done-mark { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 4px; border-radius: 50%; background: var(--mint) }
 .import-done h3 { font: 700 24px/1.2 var(--display); letter-spacing: -.02em }
 .import-done p { max-width: 400px; margin: 0 }
+
+/* checking statements */
+.check-modal { width: min(760px, 100%) }
+.check-statement { margin-top: 16px; padding: 16px 18px 8px; border-radius: 24px; background: var(--ground); transition: opacity .15s }
+.check-modal[aria-busy="true"] .check-statement { opacity: .6 }
+.check-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 4px 12px }
+.check-title { min-width: 0 }
+.check-title h3 { font-size: 17px; font-weight: 700 }
+.check-title .row-meta { white-space: normal; overflow-wrap: anywhere }
+.check-head .statement-check { margin-top: 3px }
+.check-balance { margin-top: 8px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums }
+.check-note { margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--muted) }
+.check-warnings { display: grid; gap: 6px; margin: 10px 0 0; padding: 10px 14px; border-radius: 16px; background: #fff1c7; color: #4f3a0c; font-size: 13px; line-height: 1.4; list-style: none }
+.check-warnings li { display: flex; align-items: flex-start; gap: 8px; min-width: 0; overflow-wrap: anywhere }
+.check-warnings svg { flex: none; margin-top: 1px }
+.check-group { margin-top: 10px; padding: 10px 0 4px; border-top: 1px solid rgba(36, 17, 47, .1) }
+.check-group h4, .check-group summary { font-size: 14px; font-weight: 700 }
+.check-group summary { cursor: pointer }
+.check-help { margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--muted) }
+.check-lines { margin: 4px 0 0; padding: 0; list-style: none }
+.check-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 9px 0; border-top: 1px solid rgba(36, 17, 47, .08) }
+.check-line:first-child { border-top: 0 }
+.check-line.pick { grid-template-columns: auto minmax(0, 1fr) auto }
+.check-text { min-width: 0 }
+.check-line .row-title { font-size: 15px; white-space: normal; overflow-wrap: anywhere }
+.check-line .row-meta { font-size: 13px; white-space: normal; overflow-wrap: anywhere }
+.check-bank { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); overflow-wrap: anywhere }
+.check-near { display: flex; align-items: flex-start; gap: 6px; margin-top: 6px; padding: 6px 10px; border-radius: 12px; background: #fff1c7; color: #4f3a0c; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere }
+.check-near svg { flex: none; margin-top: 1px }
+.check-line .money { font-size: 15px }
+.check-box { width: 18px; height: 18px; margin: 0; accent-color: var(--plum) }
+.check-line.is-off .check-text, .check-line.is-off .money { opacity: .55 }
+.check-line.is-off .money { text-decoration: line-through }
+.check-undo { grid-column: -2 / -1; justify-self: end; padding: 2px 0 0; font-size: 13px }
+
+/* rules and cards */
+.rules-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px }
+.rules-tools .pill-search { flex: 1 1 200px; height: 42px }
+.modal .pill-search { background: var(--ground) }
+.modal .pill-search.active { background: var(--plum) }
+.rules-tools .button svg { flex: none }
+.rule-list { margin: 0; padding: 0; list-style: none }
+.rule-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line) }
+.rule-row:first-child { border-top: 0 }
+.rule-row .icon-button { width: 40px; height: 40px }
+.rule-text { min-width: 0 }
+.rule-text .row-title { overflow-wrap: anywhere; white-space: normal }
+.rule-text .row-meta { white-space: normal }
+.account-cards { display: grid; gap: 6px; margin-top: 18px; padding: 14px 16px; border-radius: 20px; background: var(--ground) }
+.account-cards h3 { font-size: 15px; font-weight: 700 }
+.card-list { display: grid; margin: 4px 0 0; padding: 0; list-style: none }
+.card-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid rgba(36, 17, 47, .08); font-size: 14px; font-weight: 600 }
+.card-row:first-child { border-top: 0 }
+.card-row .icon-button { width: 36px; height: 36px; background: #fff }
+.card-add { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 8px; margin-top: 4px }
+.card-add input { width: 100%; min-width: 0; height: 40px; padding: 0 12px; border: 2px solid transparent; border-radius: 14px; outline: none; background: #fff; font-size: 14px; transition: border-color .15s }
+.card-add input:focus { border-color: var(--plum) }
+.card-add .button { height: 40px }
+.account-cards .button.secondary { background: #fff }
+.account-cards .button.secondary:hover { background: #fbfaff }
 .new-category { display: flex; align-items: center; gap: 8px }
 .new-category input { flex: 1; min-width: 0 }
 .add-category { padding: 0; border: 0; background: none; font-size: 13px; font-weight: 600; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px }
 .new-category .button { height: 48px; padding: 0 16px; font-size: 14px }
+
+/* purchases */
+.pill-search { position: relative; flex: 0 1 260px; display: inline-flex; align-items: center; min-width: 190px; height: 46px; border-radius: 999px; background: #fff; color: var(--plum) }
+.pill-search svg { position: absolute; left: 16px; pointer-events: none }
+.pill-search input { width: 100%; height: 100%; padding: 0 16px 0 42px; border: 0; border-radius: inherit; outline-offset: 2px; background: none; font-size: 14px; font-weight: 600 }
+.pill-search input::placeholder { font-weight: 500; color: var(--muted) }
+.pill-search.active { background: var(--plum); color: #fff }
+.pill-search.active input::placeholder { color: var(--soft) }
+.purchase-totals { padding: 22px 28px 14px }
+.totals-table th, .totals-table td { white-space: nowrap }
+.totals-table .num { text-align: right; font-variant-numeric: tabular-nums }
+.totals-table thead .num { padding-right: 14px }
+.totals-table td { padding: 3px 6px }
+/* The store column stays put while the years scroll beside it. */
+.totals-table th[scope="row"] { position: sticky; left: 0; z-index: 1; padding: 8px 12px 8px 0; border-top: 1px solid var(--line); background: #fff; font-size: 14px; font-weight: 600; color: var(--plum) }
+.totals-table tfoot th, .totals-table tfoot td { border-top: 2px solid var(--line) }
+.total-cell { padding: 6px 8px; border: 0; border-radius: 10px; background: none; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; transition: background .15s }
+.total-cell:hover { background: var(--ground) }
+.total-cell[aria-pressed="true"] { background: var(--plum); color: #fff; font-weight: 600 }
+.totals-table tfoot .total-cell { font-weight: 700 }
+.total-none { display: inline-block; padding: 6px 8px; color: #b3a7c4 }
+.purchase-group { padding: 4px 20px; border-radius: 24px }
+.purchase-row { border-top: 1px solid var(--line) }
+.purchase-row:first-child { border-top: 0 }
+.purchase-main { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto 18px; align-items: center; gap: 14px; width: 100%; min-height: 70px; padding: 10px 0; border: 0; background: none; text-align: left }
+.purchase-main:hover .row-title { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px }
+.purchase-text { min-width: 0 }
+.purchase-amount { display: grid; justify-items: end; gap: 2px }
+.purchase-amount s { margin: 0; font-size: 13px }
+.purchase-caret { color: var(--muted); transition: transform .2s var(--ease) }
+.purchase-row.is-open .purchase-caret { transform: rotate(180deg) }
+.store-chip { background: var(--butter); font: 700 18px/1 var(--display) }
+.warn-flag { color: #8a5300 }
+.match-flag { color: var(--positive) }
+.purchase-detail { display: grid; gap: 16px; margin: 0 0 16px 60px; padding: 16px 18px; border-radius: 22px; background: var(--ground) }
+.purchase-detail .row-meta { white-space: normal }
+.purchase-items { display: grid; margin: 0; padding: 0; list-style: none }
+.purchase-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid rgba(36, 17, 47, .08) }
+.purchase-item:first-child { padding-top: 0; border-top: 0 }
+.purchase-item-text { min-width: 0 }
+.item-link, .item-name { font-size: 15px; font-weight: 600; overflow-wrap: anywhere }
+.item-link { color: inherit; text-decoration: underline; text-decoration-color: rgba(36, 17, 47, .3); text-underline-offset: 3px }
+.item-link:hover { text-decoration-color: currentColor }
+.item-link svg { display: inline-block; margin-left: 5px; vertical-align: -1px } /* the stylesheet base makes icons blocks */
+.money.struck { color: var(--muted); text-decoration: line-through }
+.purchase-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px 18px; margin: 0 }
+.purchase-facts div { min-width: 0 }
+.purchase-facts dt { font-size: 12px; font-weight: 600; color: var(--muted) }
+.purchase-facts dd { margin: 2px 0 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere }
+.purchase-charges h3 { margin-bottom: 4px; font-size: 14px; font-weight: 700 }
+.charge-list { margin: 0; padding: 0; list-style: none }
+.charge-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid rgba(36, 17, 47, .08) }
+.charge-row:first-child { border-top: 0 }
+.charge-text { min-width: 0 }
+.charge-row .icon-button { width: 38px; height: 38px; background: #fff }
+.button.small { height: 38px; padding: 0 14px; font-size: 14px }
+.link-charge { margin-top: 8px }
+.purchase-detail .button.secondary { background: #fff }
+.purchase-detail .button.secondary:hover { background: #fbfaff }
+.purchase-detail .modal .button.secondary { background: var(--ground) } /* a window opened from a purchase keeps the windows’ own buttons */
+.purchase-detail .modal .button.secondary:hover { background: #e7e2f3 }
+.charge-picker { margin-top: 10px; padding: 12px 16px; border-radius: 18px; background: #fff }
+.charge-picker-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 4px }
+.charge-picker-head p { display: grid; gap: 2px; min-width: 0; font-size: 14px }
+.charge-picker-head .icon-button { width: 36px; height: 36px }
+.charge-picker .charge-row { border-top-color: var(--line) }
+.charge-picker .button.secondary { background: var(--ground) }
+.charge-picker .button.secondary:hover { background: #e4def2 }
+.purchase-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 22px }
+.edit-link { display: inline-flex; align-items: center; gap: 6px; font-size: 14px }
+.edit-link:disabled { opacity: .55; cursor: progress }
+.danger-link { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--danger) }
+.danger-link:disabled { opacity: .55; cursor: progress }
+.purchase-note { display: flex; align-items: center; gap: 8px; margin: -6px 0 16px; padding: 10px 14px; border-radius: 16px; background: var(--butter); font-size: 14px; font-weight: 600 }
+.purchase-note span { flex: 1; min-width: 0 }
+.purchase-note .text-link { padding: 0; font-size: 14px }
+.purchase-note.offer { background: var(--ground); font-weight: 500 } /* an expense with no purchase yet: an offer, not a fact */
+
+/* Adding or changing a purchase by hand: its items are rows of what, how many, how much and where each stands. */
+.purchase-modal { width: min(720px, 100%) }
+.purchase-fields { display: grid; gap: 20px; min-width: 0; margin: 0; padding: 0; border: 0 }
+.item-editor { display: grid; gap: 8px }
+.item-editor h3 { font-size: 14px; font-weight: 700 }
+.item-rows { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none }
+.item-row { display: grid; grid-template-columns: minmax(0, 1fr) 64px 112px 128px 40px; gap: 8px; align-items: center }
+.item-row input, .item-row select { min-width: 0; min-height: 44px; padding: 9px 12px; border-radius: 14px }
+.item-row select { padding-right: 30px; background-position: right 10px center }
+.item-row .num { text-align: right; font-variant-numeric: tabular-nums }
+.item-row .icon-button { width: 40px; height: 40px }
+.item-row .icon-button:disabled { opacity: .35; cursor: default; transform: none }
+.item-row-head { font-size: 13px; font-weight: 600; color: #5b4a68 }
+.item-row-head span:nth-child(2), .item-row-head span:nth-child(3) { text-align: right }
+.item-row-note { grid-column: 1 / -1; margin-top: -2px; padding-left: 4px; font-size: 12px; color: var(--muted) }
+.item-add, .purchase-paid .file-add { display: inline-flex; align-items: center; gap: 6px; justify-self: start; font-size: 14px }
+.paid-by { padding: 12px 14px; border-radius: 16px; background: var(--ground); font-size: 15px; font-weight: 600; overflow-wrap: anywhere }
+.chosen-files { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none }
+.chosen-files li { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 12px; border-radius: 14px; background: var(--ground); font-size: 14px }
+.chosen-files span { flex: 1; min-width: 0; overflow-wrap: anywhere }
+.chosen-files .icon-button { width: 32px; height: 32px; background: #fff }
+.lookalike { display: flex; align-items: flex-start; gap: 8px; margin-top: 16px; padding: 10px 14px; border-radius: 16px; background: #fff1c7; color: #4f3a0c; font-size: 14px; line-height: 1.4 }
+.lookalike svg { flex: none; margin-top: 2px }
+.saved-note { margin-top: 16px; padding: 10px 14px; border-radius: 16px; background: var(--butter); font-size: 14px; line-height: 1.4 }
+.share-flag { color: var(--plum) }
+.item-shares { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px }
+.share-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 4px 12px; border: 0; border-radius: 999px; background: #fff; font-size: 13px; font-weight: 600; color: var(--plum); text-align: left; transition: background .15s }
+.share-chip:hover { background: #fbfaff; text-decoration: underline; text-underline-offset: 3px }
+.share-chip svg { flex: none }
+.share-actions { display: flex; margin-top: -8px }
+.share-add { display: inline-flex; align-items: center; gap: 6px; font-size: 14px }
+.field-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px }
+.field-action { padding: 0; font-size: 13px }
+.owed-people, .owed-list { padding: 22px 28px 16px }
+.people-table th, .people-table td { white-space: nowrap; vertical-align: middle }
+.people-table .num { text-align: right; font-variant-numeric: tabular-nums }
+.people-table tbody th, .people-table tfoot th { padding: 6px 12px 6px 0; border-top: 1px solid var(--line); font-size: 14px; font-weight: 600 }
+.people-table tfoot th, .people-table tfoot td { border-top: 2px solid var(--line) }
+.people-table td { padding: 6px 12px }
+.people-table td:last-child { width: 1%; padding-right: 0 }
+.people-table .table-actions { justify-content: flex-end }
+.people-table .error { margin-top: 6px; white-space: normal }
+.person-pick { display: block; max-width: 260px; margin-left: -10px; padding: 6px 10px; border: 0; border-radius: 14px; background: none; color: inherit; text-align: left; transition: background .15s }
+.person-pick .row-meta { margin-top: 0; font-size: 13px }
+.person-pick:hover { background: var(--ground) }
+.person-pick[aria-pressed="true"] { background: var(--plum); color: #fff }
+.person-pick[aria-pressed="true"] .row-meta { color: var(--soft) }
+.rename-person { display: flex; align-items: center; gap: 6px }
+.rename-person input, .add-person input { min-width: 0; height: 40px; padding: 0 14px; border: 2px solid transparent; border-radius: 999px; outline: 0; background: var(--ground); font-size: 14px; font-weight: 600; color: var(--plum) }
+.rename-person input { width: 170px }
+.rename-person input:focus, .add-person input:focus { border-color: var(--plum); background: #fff }
+.rename-person .icon-button { width: 38px; height: 38px }
+.add-person { display: flex; gap: 8px; width: min(100%, 420px); margin-top: 14px }
+.add-person input { flex: 1 }
+.empty-action .add-person { margin-top: 0 }
+.owed-list .charge-list { margin-top: 10px }
+.owed-list .charge-row { border-top-color: var(--line) }
+.owed-list .charge-row:first-child { border-top: 0 }
+.owed-list .row-meta { white-space: normal }
+.item-open { display: block; max-width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left }
+.item-open:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px }
+
+/* files: receipts, statement PDFs and product photos */
+.file-strip { display: grid; justify-items: start; gap: 10px }
+.file-strip .error { margin: 0 }
+.file-list { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none }
+.file-item { position: relative }
+.file-thumb { display: flex; align-items: center; justify-content: center; width: 76px; height: 76px; overflow: hidden; border-radius: 16px; background: #fff; color: var(--plum); text-decoration: none; outline: 1px solid rgba(36, 17, 47, .08); outline-offset: -1px; transition: outline-color .15s, transform .15s var(--ease) }
+.file-thumb:hover { outline: 2px solid var(--plum); outline-offset: -2px }
+.file-thumb:active { transform: scale(.96) }
+.file-thumb img { display: block; flex: none; width: 100%; height: 100%; object-fit: cover; object-position: top } /* a receipt shows its store's name */
+.file-thumb.item { width: 52px; height: 52px; border-radius: 14px }
+.file-thumb.item img { padding: 3px; object-fit: contain; object-position: center } /* product photos sit whole on white */
+.thumb-icon { display: grid; justify-items: center; gap: 4px; width: 100%; padding: 8px 6px; text-align: center }
+.thumb-name { display: -webkit-box; max-width: 100%; overflow: hidden; font-size: 11px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; -webkit-line-clamp: 2; -webkit-box-orient: vertical }
+.file-delete { position: absolute; top: -7px; right: -7px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 2px solid var(--ground); border-radius: 50%; background: var(--plum); color: #fff; transition: transform .15s var(--ease) }
+.file-delete:hover { transform: scale(1.08) }
+.file-delete:disabled { opacity: .55; cursor: progress; transform: none }
+.file-add { display: inline-flex; align-items: center; gap: 6px; font-size: 14px }
+.file-add:disabled { opacity: .6; cursor: progress }
+.purchase-files h3, .tx-files h3 { margin-bottom: 8px; font-size: 14px; font-weight: 700 }
+.purchase-items.with-photos .purchase-item { grid-template-columns: 52px minmax(0, 1fr) auto }
+.item-photo-none { width: 52px; height: 52px; border-radius: 14px; background: rgba(36, 17, 47, .05) }
+.photo-chip { padding: 0; border-radius: 14px; background: #fff; object-fit: cover; object-position: top; outline: 1px solid rgba(36, 17, 47, .1); outline-offset: -1px }
+.photo-chip.photo { padding: 3px; object-fit: contain; object-position: center }
+.tx-files { display: grid; gap: 12px; padding: 13px 15px 15px; border-radius: 18px; background: var(--ground) }
+.tx-files h3 { margin-bottom: -2px }
+.tx-file-group .row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 0 0 8px; font-size: 13px; white-space: normal }
+.tx-file-group .text-link { padding: 0; font-size: 13px }
+.statement-files { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none }
+.statement-file { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 16px; background: #fff; color: inherit; text-decoration: none; outline: 2px solid transparent; outline-offset: -2px; transition: outline-color .15s }
+.statement-file:hover { outline-color: var(--plum) }
+.statement-file svg { flex: none }
+.statement-file > span { display: grid; gap: 1px; min-width: 0 }
+.statement-file strong { font-size: 14px; font-weight: 600; overflow-wrap: anywhere }
+.statement-file small { font-size: 13px; color: var(--muted) }
+.send-progress { display: grid; gap: 14px; padding: 18px 20px; border-radius: 22px; background: var(--ground) }
+.send-progress p { display: grid; gap: 2px }
+.send-progress .row-meta { white-space: normal }
+.send-progress progress { width: 100%; height: 10px; border: 0; border-radius: 999px; overflow: hidden; background: #fff; -webkit-appearance: none; appearance: none }
+.send-progress progress::-webkit-progress-bar { border-radius: 999px; background: #fff }
+.send-progress progress::-webkit-progress-value { border-radius: 999px; background: var(--plum); transition: width .3s var(--ease) }
+.send-progress progress::-moz-progress-bar { border-radius: 999px; background: var(--plum) }
+.statement-actions { flex-wrap: wrap; align-items: center }
+.statement-actions .file-add, .statement-actions .picked-file { margin-right: auto }
+.picked-file { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; height: 40px; padding: 0 5px 0 14px; border-radius: 999px; background: var(--ground); font-size: 14px; font-weight: 600 }
+.picked-file svg { flex: none }
+.picked-file > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.picked-file .icon-button { width: 30px; height: 30px; background: #fff }
+a.icon-button { text-decoration: none }
 
 /* sign in */
 .auth { display: grid; grid-template-columns: 1.1fr .9fr; gap: 16px; min-height: 100dvh; padding: 16px }
@@ -557,6 +836,21 @@ h1, h2, h3, p { margin: 0 }
   .tx-row .table-actions { display: none }
   .hidden-flag { margin-left: 6px }
   .load-more { flex-direction: column; gap: 10px }
+  .pill-search { flex: 0 0 210px; height: 44px }
+  .pill-search input { font-size: 16px }
+  .purchase-totals { padding: 20px 22px 12px }
+  .purchase-group { padding: 2px 14px }
+  .purchase-main { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; min-height: 62px }
+  .purchase-main .chip { width: 44px; height: 44px }
+  .purchase-main .row-title, .purchase-main .money { font-size: 15px }
+  .purchase-main .row-meta { font-size: 13px }
+  .purchase-caret { display: none }
+  .purchase-detail { margin: 0 0 14px; padding: 14px }
+  .owed-people, .owed-list { padding: 20px 22px 14px }
+  .owed-row.due { grid-template-columns: minmax(0, 1fr) auto }
+  .owed-row.due > .button { grid-column: 1 / -1; justify-self: start }
+  .rename-person input { width: 120px }
+  .charge-picker { padding: 12px }
   .load-more .button { width: 100% }
   .activity-row { gap: 12px }
   .review-tile { max-height: 520px; padding: 20px 22px 12px }
@@ -577,6 +871,7 @@ h1, h2, h3, p { margin: 0 }
   .form-actions { flex-wrap: wrap }
   .form-actions .button { flex: 1 }
   .form-actions .delete-action { flex: 1 0 100%; margin: 0 }
+  .statement-actions .file-add, .statement-actions .picked-file { flex: 1 0 100%; margin: 0 }
   .auth { display: flex; flex-direction: column; gap: 14px; padding: 14px }
   .auth-art { padding: 22px 22px 24px }
   .auth-bloom { display: none }
@@ -597,13 +892,35 @@ h1, h2, h3, p { margin: 0 }
   .import-stat { padding: 12px }
   .import-stat strong { font-size: 26px }
   .import-stat span { font-size: 13px; white-space: nowrap }
+  .statement-row { grid-template-columns: minmax(0, 1fr) auto auto; row-gap: 4px }
+  .statement-row .statement-check { grid-row: 2; grid-column: 1; max-width: none; text-align: left }
+  .statement-row .icon-button { grid-row: 1 / span 2 }
+  .check-statement { padding: 14px 14px 6px; border-radius: 22px }
+  .check-line { column-gap: 10px }
+  .card-add { grid-template-columns: 84px minmax(0, 1fr) }
+  .card-add .button { grid-column: 1 / -1 }
+  .rules-tools .pill-search { flex-basis: 100% }
+  .rules-tools .button { flex: 1 }
+  /* An item takes two lines: its name and the button that takes it out, then how many, the amount and its status. */
+  .item-rows { gap: 14px }
+  .item-row { grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1fr) 40px }
+  .item-row .item-name { grid-column: 1 / 4 }
+  .item-row .item-remove { grid-row: 1; grid-column: 4 }
+  .item-row .item-status { grid-column: 3 / 5 }
+  .item-row-head { display: none }
 }
 
-/* The dock's four 52px items and add button need 352px, so below that the items share what's left. */
-@media (max-width: 351px) {
+/* The dock's five 52px items and add button need 352px of dock, which a screen narrower than 380px doesn't leave, so there the items share what's left. */
+@media (max-width: 379px) {
   .rail { gap: 4px; padding: 0 8px }
   .rail nav { gap: 0; min-width: 0; margin-right: 0 }
   .rail-item { flex: 1 1 0; width: auto; min-width: 0 }
+  /* A page header whose buttons don't fit beside its title puts them under it, together. */
+  .tx-hero-head { flex-wrap: wrap }
+  .tx-hero-head .head-actions { flex-wrap: nowrap }
+}
+
+@media (max-width: 351px) {
   .tx-hero h1 { font-size: 27px } /* keeps Export and Import beside the title */
   .tx-hero-head, .tx-hero-head .head-actions { gap: 8px }
   .import-stat { padding: 12px 10px }

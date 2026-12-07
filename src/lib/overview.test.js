@@ -7,7 +7,7 @@ import { shareLabel, slices } from './pie.js'
 import { plainMoney } from './money.js'
 import { dayHeading } from './dates.js'
 
-const row = (type, amount_cents, occurred_on, category_name=null) => ({ type, amount_cents, occurred_on, category_name })
+const row = (type, amount_cents, occurred_on, category_name=null, more={}) => ({ type, amount_cents, occurred_on, category_name, ...more })
 
 test('adds up the month and leaves transfers and other months out', () => {
   const rows=[row('expense',1000,'2026-11-02','Food'),row('expense','250','2026-11-03'),row('income',5000,'2026-11-01'),row('transfer',9000,'2026-11-01'),row('expense',700,'2026-10-20','Food')]
@@ -81,4 +81,21 @@ test('shows the symbol without the currency code', () => {
 
 test('names recent days', () => {
   assert.equal(dayHeading('2026-11-06','2026-11-06'),'Today'); assert.equal(dayHeading('2026-11-05','2026-11-06'),'Yesterday'); assert.equal(dayHeading('2026-10-30','2026-11-06'),'Oct 30'); assert.equal(dayHeading('2025-12-30','2026-01-02'),'Dec 30, 2025')
+})
+
+test('counts a purchase net of its refunds, never a refund as income, and keeps one-offs apart', () => {
+  // The Food purchase was refunded in full, so only Home is counted as an expense.
+  const rows=[row('expense',10000,'2026-11-02','Home',{refunded_cents:'2500'}),row('expense',4000,'2026-11-03','Food',{refunded_cents:4000}),row('income',2500,'2026-11-20',null,{refund_of_id:1}),row('income',9000,'2026-11-01'),row('expense',12340000,'2026-11-04','Car',{spending_scope:'one_off'}),row('expense',300,'2026-10-02','Food')]
+  const s=monthSummary(rows,'2026-11','2026-11-30')
+  assert.equal(s.spent,7500); assert.equal(s.income,9000); assert.equal(s.oneOff,12340000); assert.equal(s.count,1)
+  assert.deepEqual(s.categories,[{name:'Home',cents:7500}])
+  assert.equal(s.change.cents,7500-300)
+})
+
+test('counts a purchase net of what others paid you back, and never the payback as income', () => {
+  const rows=[row('expense',118680,'2026-11-02','Gifts',{paid_back_cents:'59340'}),row('income',150000,'2026-11-04',null,{payback_cents:'59340'}),row('income',60000,'2026-11-05',null,{payback_cents:'60000'}),
+    row('expense',352460,'2026-11-06','Home',{refunded_cents:'352460',paid_back_cents:'335990'})]
+  const s=monthSummary(rows,'2026-11','2026-11-30')
+  assert.equal(s.spent,59340); assert.equal(s.income,90660); assert.equal(s.paidBack,395330)
+  assert.deepEqual(s.categories,[{name:'Gifts',cents:59340}],'a charge refunded and also paid back costs nothing, never less')
 })

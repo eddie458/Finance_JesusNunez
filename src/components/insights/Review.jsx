@@ -15,13 +15,16 @@ export function useReview() {
   return { isHidden, toggle, busy:t=>t.id in pending, errorFor:t=>error?.id===t.id?error.message:'' }
 }
 
+// A purchase shows what it cost after the refunds and paybacks tied to it, and income leaves out what paid you back.
+const netCents = t => Math.max(0,Number(t.amount_cents)-(t.type==='expense'?Number(t.refunded_cents||0)+Number(t.paid_back_cents||0):Number(t.payback_cents||0)))
+
 function ReviewRow({ transaction:t, review, currency }) {
-  const hidden=review.isHidden(t); const name=t.merchant||t.note||'No description'; const income=t.type==='income'; const error=review.errorFor(t)
-  return <div className={`insight-row${hidden?' is-hidden':''}`}><span style={{minWidth:0}}><span className="row-title">{name}</span><span className="row-meta">{dayShort(t.occurred_on)} · {income?'Income':t.category_name||'Uncategorized'}</span></span><span className={`money${income?' income':''}`}>{income?'+':''}{plainMoney(t.amount_cents,currency)}</span><button type="button" role="switch" className="switch" aria-checked={!hidden} aria-label={`Count ${name} in insights`} title={hidden?'Hidden from insights. Switch on to count it.':'Counted in insights. Switch off to hide it.'} disabled={review.busy(t)} onClick={()=>review.toggle(t,!hidden)}><span/></button>{error&&<p className="error insight-row-error">{error}</p>}</div>
+  const hidden=review.isHidden(t); const name=t.merchant||t.note||'No description'; const income=t.type==='income'; const error=review.errorFor(t); const refunded=Number(t.refunded_cents||0); const paidBack=Number(t.paid_back_cents||0); const payback=Number(t.payback_cents||0)
+  return <div className={`insight-row${hidden?' is-hidden':''}`}><span style={{minWidth:0}}><span className="row-title">{name}</span><span className="row-meta">{dayShort(t.occurred_on)} · {income?(t.refund_of_id?'Refund':'Income'):t.category_name||'Uncategorized'}{!income&&refunded>0&&` · ${plainMoney(refunded,currency)} refunded`}{!income&&paidBack>0&&` · ${plainMoney(paidBack,currency)} paid back to you`}{income&&payback>0&&` · ${plainMoney(payback,currency)} of it was a payback`}</span></span><span className={`money${income?' income':''}`}>{income?'+':''}{plainMoney(netCents(t),currency)}</span><button type="button" role="switch" className="switch" aria-checked={!hidden} aria-label={`Count ${name} in insights`} title={hidden?'Hidden from insights. Switch on to count it.':'Counted in insights. Switch off to hide it.'} disabled={review.busy(t)} onClick={()=>review.toggle(t,!hidden)}><span/></button>{error&&<p className="error insight-row-error">{error}</p>}</div>
 }
 
 function reviewSummary(transactions, review, noun, currency) {
-  const counted=transactions.filter(t=>!review.isHidden(t)); const sum=type=>counted.filter(t=>t.type===type).reduce((total,t)=>total+Number(t.amount_cents),0); const spent=sum('expense'), earned=sum('income')
+  const counted=transactions.filter(t=>!review.isHidden(t)); const sum=type=>counted.filter(t=>t.type===type).reduce((total,t)=>total+netCents(t),0); const spent=sum('expense'), earned=sum('income')
   return [`${counted.length} ${noun}${counted.length===1?'':'s'}`,earned>0&&`+${plainMoney(earned,currency)}`,spent>0&&`${earned>0?'−':''}${plainMoney(spent,currency)}`].filter(Boolean).join(' · ')
 }
 

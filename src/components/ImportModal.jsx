@@ -8,7 +8,7 @@ import { plainMoney } from '../lib/money'
 import { SignedAmount, TypeChip, transactionMovement, transactionName } from './TransactionRow'
 import { useEscape } from './ui'
 
-const LABELS = { date:'Date', type:'Type', amount:'Amount', description:'Description', category:'Category', from_account:'From account', to_account:'To account', note:'Note', changes_balances:'Changes balances', hidden_from_insights:'Hidden from insights' }
+const LABELS = { date:'Date', posted_on:'Posted on', type:'Type', amount:'Amount', original_amount:'Original amount', original_currency:'Original currency', description:'Description', category:'Category', one_off:'One-off purchase', refund_of:'Refund of', from_account:'From account', to_account:'To account', note:'Note', changes_balances:'Changes balances', hidden_from_insights:'Hidden from insights', source:'Source', external_ref:'Reference' }
 const LISTED = 50 // rows a list shows before Show all
 const count = (n, one, many=`${one}s`) => `${n.toLocaleString('en-US')} ${n===1?one:many}`
 
@@ -16,8 +16,10 @@ function shownValue(field, value, currency) {
   if (typeof value==='boolean') return value?'Yes':'No'
   if (value===null) return field==='category'?'Uncategorized':'None'
   if (field==='amount') return plainMoney(value,currency)
-  if (field==='date') return shortDate(value)
-  if (field==='type') return value[0].toUpperCase()+value.slice(1)
+  if (field==='original_amount') return (Number(value)/100).toFixed(2)
+  if (field==='refund_of') return `transaction ${value}`
+  if (field==='date'||field==='posted_on') return shortDate(value)
+  if (field==='type'||field==='source') return value[0].toUpperCase()+value.slice(1)
   return value
 }
 

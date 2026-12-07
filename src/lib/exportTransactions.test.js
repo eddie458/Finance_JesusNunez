@@ -7,7 +7,7 @@ const base = { occurred_on:'2026-10-03', type:'expense', merchant:'Oxxo', catego
 const lines = (...rows) => toCsv(transactionColumns('MXN'),rows).split('\r\n')
 
 test('writes a header and one line per transaction', () => {
-  assert.deepEqual(lines(base),['Date,Type,Merchant,Category,Amount,Currency,From account,To account,Note,Changes balances,Hidden from insights','2026-10-03,expense,Oxxo,Food,-123.45,MXN,Debit,,,Yes,No'])
+  assert.deepEqual(lines(base),['Date,Type,Merchant,Category,Amount,Currency,From account,To account,Note,Changes balances,Hidden from insights,One-off purchase,Refund of,Posted on,Original amount,Source,Reference','2026-10-03,expense,Oxxo,Food,-123.45,MXN,Debit,,,Yes,No,No,,,,manual,'])
 })
 
 test('signs amounts like the ledger, without floating point drift', () => {
@@ -39,7 +39,10 @@ test('leaves plain numbers alone', () => {
 
 test('labels the optional columns', () => {
   const row=lines({...base,category_name:null,from_account_name:null,is_historical:1,exclude_from_insights:'1'})[1]
-  assert.equal(row,'2026-10-03,expense,Oxxo,Uncategorized,-123.45,MXN,,,,No,Yes')
+  assert.equal(row,'2026-10-03,expense,Oxxo,Uncategorized,-123.45,MXN,,,,No,Yes,No,,,,manual,')
+  const more=lines({...base,spending_scope:'one_off',refund_of_id:null,posted_on:'2026-10-05',original_amount_cents:4862,original_currency:'USD',source:'statement',external_ref:'NU 5 oct'})[1]
+  assert.equal(more,'2026-10-03,expense,Oxxo,Food,-123.45,MXN,Debit,,,Yes,No,Yes,,2026-10-05,48.62 USD,statement,NU 5 oct')
+  assert.ok(lines({...base,type:'income',refund_of_id:406})[1].endsWith(',No,406,,,manual,'))
 })
 
 test('names the file after the filters that are set', () => {
